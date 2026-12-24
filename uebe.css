@@ -2,6 +2,7 @@
    Kopfleiste, Fusszeile und Markenfarben kommen aus marke.css. */
 
 /* Hell: helles Blaugrau, Text in Nachtblau (passend zu marcscheidegger.ch) */
+/* Farben als Variablen (Verwendung: var(--name)). --accent und die Winkel der Uhr setzt uebe.js. */
 :root {
     --bg: #eef1f7;
     --panel: #ffffff;
@@ -111,6 +112,7 @@ body {
 
 /* ---------- Programmliste ---------- */
 .plan { list-style: none; margin: 0 0 12px; padding: 0; counter-reset: item; }
+/* «grid»: vier Spalten nebeneinander: kleine Uhr, Thema, Dauer, Knöpfe. */
 .plan-item {
     display: grid;
     grid-template-columns: 44px 1fr auto auto;
@@ -142,6 +144,7 @@ body {
 .toggle { color: var(--muted); font-size: .9rem; cursor: pointer; }
 .toggle input { accent-color: var(--accent); }
 
+/* «@media»: Diese Regeln gelten nur auf schmalen Bildschirmen. */
 @media (max-width: 560px) {
     /* Handy: Thema, Dauer und Knöpfe untereinander, damit nichts überlappt */
     .plan-item { grid-template-columns: 44px minmax(0, 1fr); row-gap: 8px; }
@@ -165,6 +168,7 @@ body {
 .swatch:hover { transform: scale(1.08); }
 
 /* ---------- Die Uhr ---------- */
+/* Das Gehäuse der Uhr: Farbverlauf und Schatten geben Tiefe. */
 .housing {
     width: min(78vw, 420px);
     margin: 8px auto 0;
@@ -199,6 +203,7 @@ body {
 }
 
 /* Skala: kleine und grosse Striche als Ring */
+/* «conic-gradient» malt im Kreis herum wie ein Uhrzeiger. «mask» blendet alles ausser dem äusseren Ring aus. */
 .dial .ticks,
 .dial .ticks::before,
 .dial .ticks::after { position: absolute; inset: 0; border-radius: 50%; }
@@ -215,6 +220,7 @@ body {
             mask: radial-gradient(circle closest-side, transparent 0 70.5%, #000 71% 79%, transparent 79.5%);
 }
 
+/* Zahlen im Kreis: von der Mitte um den Winkel --a drehen, nach aussen schieben, zurückdrehen, damit sie gerade stehen. */
 .dial .numbers span {
     position: absolute;
     left: 50%; top: 50%;

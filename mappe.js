@@ -28,11 +28,14 @@
 // Jedes Tool merkt sich die zuletzt geöffnete Mappe im Browser (localStorage), damit
 // nach dem Neuladen nichts verloren geht. Die Datei bleibt aber das Original.
 
+// «(() => { … })()» heisst: Diese Funktion läuft sofort einmal. Was darin steht, bleibt privat.
+// Nach aussen geht nur, was unten bei «return» aufgezählt ist, z. B. Mappe.laden().
 const Mappe = (() => {
     const FORMAT = 'uebemappe';
     const VERSION = 1;
     const KEY = 'uebemappe.v1';
 
+    // Eine leere Mappe.
     function neu() {
         const jetzt = new Date().toISOString();
         return { format: FORMAT, version: VERSION, name: '', erstellt: jetzt, geaendert: jetzt, tools: {} };
@@ -91,6 +94,7 @@ const Mappe = (() => {
         return `Uebemappe-${name ? name + '-' : ''}${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}.json`;
     }
 
+    // Die Mappe als Datei. «JSON.stringify» macht aus dem Objekt lesbaren Text.
     function alsDatei(m) {
         m.geaendert = new Date().toISOString();
         return new File([JSON.stringify(m, null, 2)], dateiname(m), { type: 'application/json' });
@@ -119,6 +123,7 @@ const Mappe = (() => {
     // Manche Browser (z. B. Chrome auf dem Mac) melden zwar, dass sie Dateien teilen können,
     // lehnen eine .json-Datei beim Teilen dann aber ab – dann wird stattdessen heruntergeladen.
     // Nur wenn man das Teilen-Fenster selbst schliesst (AbortError), passiert nichts.
+    // «Promise»: ein Ergebnis, das erst später kommt. «.then(…)» sagt, was danach passiert.
     function teilen(m) {
         if (!kannTeilen()) { herunterladen(m); return Promise.resolve('heruntergeladen'); }
         const datei = alsDatei(m);
@@ -135,5 +140,6 @@ const Mappe = (() => {
         });
     }
 
+    // Diese Funktionen können die Tools als «Mappe.…» aufrufen.
     return { neu, laden, merken, teil, oeffnen, herunterladen, teilen, kannTeilen, dateiname, VERSION };
 })();

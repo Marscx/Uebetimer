@@ -20,6 +20,10 @@ Gemeinsamer Auftritt mit [marcscheidegger.ch](https://marcscheidegger.ch): `mark
 Kopfleiste (Navigation zwischen den Übe-Tools), Fusszeile und Markenfarben. Die Datei ist in allen
 Übe-Tools identisch – Änderungen überall gleich übernehmen.
 
+## Code verstehen
+
+Wie die Dateien zusammenhängen und wo man beginnt, steht in [AUFBAU.md](AUFBAU.md).
+
 ## Einbetten (z.B. WordPress)
 
 Mit `?embed` erscheint der Timer ohne Kopfleiste und Titel, mit transparentem Hintergrund und immer hell:

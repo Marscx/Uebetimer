@@ -1,13 +1,29 @@
+// =============================================================================
+// Übe-Timer: das Programm hinter der Seite
+// =============================================================================
+// Die Seite (index.html) hat drei Ansichten, von denen immer nur eine sichtbar ist:
+//   «setup» = Übeprogramm zusammenstellen, «run» = Timer läuft, «done» = Journal.
+// Diese Datei ist in Abschnitte geteilt («---------- Titel ----------»):
+// Hilfsfunktionen, Uhr, Programm, Übemappe, Farben, Ton, Ablauf, Journal, Start.
+// Eine Übersicht und eine Wörterliste stehen in AUFBAU.md.
+// «'use strict'» (nächste Zeile): Der Browser prüft den Code strenger, z. B. auf
+// Tippfehler in Namen.
+
 'use strict';
 
 // ---------- Hilfsfunktionen ----------
 
+// Kurzschreibweise: $('#startBtn') holt das Element mit id="startBtn" aus index.html.
 const $ = (sel) => document.querySelector(sel);
+// Unter diesen Namen merkt sich der Browser Programm und Ton-Einstellung («localStorage»).
 const PLAN_KEY = 'uebetimer.plan.v1';
 const SOUND_KEY = 'uebetimer.sound.v1';
 
+// Zufällige Kennung, damit jede Übung eindeutig ist.
 const uid = () => Math.random().toString(36).slice(2, 10);
 
+// Sekunden als Zeit schreiben: 75 -> "01:15", 3700 -> "1:01:40".
+// «%» ist der Rest einer Division, «padStart» ergänzt eine führende Null.
 function fmt(sec) {
     sec = Math.max(0, Math.round(sec));
     const h = Math.floor(sec / 3600);
@@ -18,9 +34,11 @@ function fmt(sec) {
     return h ? `${h}:${mm}:${ss}` : `${mm}:${ss}`;
 }
 
+// Uhrzeit und Datum in Schweizer Schreibweise.
 const fmtClock = (d) => d.toLocaleTimeString('de-CH', { hour: '2-digit', minute: '2-digit' });
 const fmtDate = (d) => d.toLocaleDateString('de-CH', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
+// Zeigt eine der drei Ansichten und versteckt die anderen.
 function show(id) {
     for (const s of document.querySelectorAll('.screen')) s.hidden = s.id !== id;
     window.scrollTo(0, 0);
@@ -30,6 +48,7 @@ function show(id) {
 // Die Skala passt sich der Dauer an (5, 10, 20, 30, 60, 120 Min ...).
 // Gewählt wird die kleinste, in die die Dauer passt.
 
+// total: Minuten für eine volle Umdrehung. major, minor: Abstand der grossen und kleinen Striche.
 const SCALES = [
     { total: 5, major: 1, minor: 0.25 },
     { total: 10, major: 1, minor: 0.5 },
@@ -40,6 +59,7 @@ const SCALES = [
     { total: 180, major: 15, minor: 3 },
 ];
 
+// Findet die passende Skala für eine Dauer in Sekunden.
 function scaleFor(sec) {
     const min = sec / 60;
     const s = SCALES.find((sc) => min <= sc.total);
@@ -48,6 +68,8 @@ function scaleFor(sec) {
     return { total, major: total / 12, minor: total / 60 };
 }
 
+// Stellt Striche und Zahlen einer Uhr ein. Die Striche zeichnet uebe.css;
+// hier werden nur die Winkel übergeben (CSS-Variablen, die mit «--» beginnen).
 function buildDial(el, scale) {
     el.style.setProperty('--minor', 360 / (scale.total / scale.minor) + 'deg');
     el.style.setProperty('--major', 360 / (scale.total / scale.major) + 'deg');
@@ -62,6 +84,7 @@ function buildDial(el, scale) {
     }
 }
 
+// Grösse der farbigen Scheibe: die übrige Zeit als Winkel (360 Grad = volle Skala).
 function setSweep(el, remainingSec, scale) {
     const deg = Math.min(360, Math.max(0, (remainingSec / 60 / scale.total) * 360));
     el.style.setProperty('--sweep', deg + 'deg');
@@ -69,8 +92,11 @@ function setSweep(el, remainingSec, scale) {
 
 // ---------- Programm (Setup) ----------
 
+// Das Übeprogramm: eine Liste von { id, topic (Thema), sec (Dauer in Sekunden) }.
 let plan = loadPlan();
 
+// Das letzte Programm aus dem Browser holen, sonst drei Beispiele.
+// «try … catch»: Ist der Speicher gesperrt, geht es ohne weiter.
 function loadPlan() {
     try {
         const data = JSON.parse(localStorage.getItem(PLAN_KEY));
@@ -83,6 +109,7 @@ function loadPlan() {
     ];
 }
 
+// Speichern, im Browser und in der Übemappe.
 function savePlan() {
     try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) { /* egal */ }
     planInMappe();
@@ -94,6 +121,7 @@ function savePlan() {
 
 let mappe = Mappe.laden();
 
+// Der Abschnitt des Übe-Timers in der Mappe. Fehlende Listen werden ergänzt.
 function timerTeil() {
     const t = Mappe.teil(mappe, 'uebetimer', () => ({ version: 1, plan: [], journal: [] }));
     if (!Array.isArray(t.plan)) t.plan = [];
@@ -101,11 +129,13 @@ function timerTeil() {
     return t;
 }
 
+// Programm in die Mappe schreiben (dort mit deutschen Namen, siehe MAPPE.md).
 function planInMappe() {
     timerTeil().plan = plan.map((p) => ({ thema: p.topic, sekunden: p.sec }));
     Mappe.merken(mappe);
 }
 
+// Zeitpunkt als Text im internationalen Format, z. B. "2026-11-19T14:05:00.000Z".
 const iso = (d) => (d ? new Date(d).toISOString() : null);
 
 // Eine beendete Übesession als Journal-Eintrag der Mappe
@@ -130,6 +160,7 @@ function sessionEintrag(s) {
 // Eine feste Farbe für alle Übungen oder "gemischt": jede Übung bekommt zufällig
 // eine der hellen Farben, nie zweimal dieselbe hintereinander.
 
+// Farben als Hex-Code: je zwei Zeichen für den Rot-, Grün- und Blauanteil.
 const COLORS = {
     rot: '#d8262c',
     gruen: '#5cc96b',
@@ -140,6 +171,7 @@ const COLORS = {
 const MIX = ['gruen', 'hellblau', 'orange', 'gelb'];
 const COLOR_KEY = 'uebetimer.farbe.v1';
 
+// colorMode: die gewählte Farbe. mixSeq: die gewürfelte Reihenfolge bei «gemischt».
 let colorMode = 'rot';
 let mixSeq = [];
 try {
@@ -159,6 +191,7 @@ function colorAt(i) {
 }
 
 // Buttons und Akzente in der Timerfarbe; Text dunkel auf hellen Farben
+// «light» schätzt die Helligkeit: Das Auge sieht Grün viel heller als Blau.
 function setAccent(hex) {
     const root = document.documentElement.style;
     if (!hex) {
@@ -173,6 +206,7 @@ function setAccent(hex) {
     root.setProperty('--accent-ink', light ? '#1d1d1f' : '#ffffff');
 }
 
+// Den gewählten Farbknopf markieren und die Akzentfarbe setzen.
 function applyColorMode() {
     for (const b of document.querySelectorAll('.swatch')) {
         b.setAttribute('aria-pressed', String(b.dataset.color === colorMode));
@@ -181,6 +215,7 @@ function applyColorMode() {
 }
 
 for (const b of document.querySelectorAll('.swatch')) {
+    // Klick auf einen Farbknopf: Wahl merken und Liste neu zeichnen.
     b.addEventListener('click', () => {
         colorMode = b.dataset.color;
         mixSeq = []; // bei jedem Klick auf "gemischt" neu würfeln
@@ -190,6 +225,9 @@ for (const b of document.querySelectorAll('.swatch')) {
     });
 }
 
+// Baut die Liste der Übungen neu auf: pro Übung eine Kopie der Vorlage «planItemTpl»
+// aus index.html, mit den Werten gefüllt und mit Reaktionen verbunden.
+// focusId: Bei dieser Übung steht danach der Cursor.
 function renderPlan(focusId) {
     const list = $('#planList');
     const tpl = $('#planItemTpl');
@@ -207,6 +245,7 @@ function renderPlan(focusId) {
         sec.value = item.sec % 60;
         dial.style.setProperty('--disc', colorAt(i));
 
+        // Die kleine Uhr neben der Übung.
         const updateDial = () => {
             const sc = scaleFor(item.sec);
             buildDial(dial, sc);
@@ -216,6 +255,7 @@ function renderPlan(focusId) {
 
         topic.addEventListener('input', () => { item.topic = topic.value; savePlan(); });
 
+        // Minuten oder Sekunden geändert. «|| 0»: Ein leeres Feld zählt als 0.
         const onDuration = () => {
             const m = Math.max(0, parseInt(min.value, 10) || 0);
             const s = Math.min(59, Math.max(0, parseInt(sec.value, 10) || 0));
@@ -228,6 +268,7 @@ function renderPlan(focusId) {
         sec.addEventListener('input', onDuration);
         sec.addEventListener('change', () => { sec.value = item.sec % 60; });
 
+        // Pfeile und Löschen. «splice» entfernt einen Eintrag aus der Liste.
         const up = li.querySelector('.up');
         const down = li.querySelector('.down');
         up.disabled = i === 0;
@@ -247,6 +288,7 @@ function renderPlan(focusId) {
     updateTotal();
 }
 
+// Übung um eins nach oben (dir = -1) oder unten (1): Die zwei Einträge tauschen.
 function move(i, dir) {
     const j = i + dir;
     if (j < 0 || j >= plan.length) return;
@@ -255,6 +297,8 @@ function move(i, dir) {
     renderPlan();
 }
 
+// Gesamtdauer anzeigen. «reduce» zählt eine Liste zu einem Wert zusammen.
+// Ohne Übung mit Dauer ist der Startknopf gesperrt.
 function updateTotal() {
     const valid = plan.filter((p) => p.sec > 0);
     const total = valid.reduce((sum, p) => sum + p.sec, 0);
@@ -264,6 +308,7 @@ function updateTotal() {
     $('#startBtn').disabled = !valid.length;
 }
 
+// Neue, leere Übung mit 5 Minuten.
 $('#addBtn').addEventListener('click', () => {
     const item = { id: uid(), topic: '', sec: 5 * 60 };
     plan.push(item);
@@ -273,6 +318,8 @@ $('#addBtn').addEventListener('click', () => {
 
 // ---------- Ton ----------
 
+// «Web Audio»: Der Gong wird berechnet, es gibt keine Tondatei.
+// Browser erlauben Ton erst nach einem Klick.
 let audioCtx = null;
 const soundToggle = $('#soundToggle');
 try { soundToggle.checked = localStorage.getItem(SOUND_KEY) !== 'off'; } catch (e) { /* egal */ }
@@ -280,6 +327,7 @@ soundToggle.addEventListener('change', () => {
     try { localStorage.setItem(SOUND_KEY, soundToggle.checked ? 'on' : 'off'); } catch (e) { /* egal */ }
 });
 
+// Tonausgabe beim Start bereit machen.
 function ensureAudio() {
     try {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
@@ -288,6 +336,7 @@ function ensureAudio() {
 }
 
 // Gong: zwei Sinustöne, bei times > 1 mehrfach hintereinander
+// «osc» erzeugt den Ton, «gain» regelt die Lautstärke: rasch laut, dann ausklingen.
 function chime(times = 1) {
     if (!audioCtx || !soundToggle.checked) return;
     const t0 = audioCtx.currentTime + 0.05;
@@ -311,9 +360,12 @@ function chime(times = 1) {
 // ---------- Bildschirm wach halten ----------
 
 let wakeLock = null;
+// Bittet das Gerät, den Bildschirm nicht abzuschalten. «?.» heisst: nur, wenn der
+// Browser das kann.
 async function requestWakeLock() {
     try { wakeLock = await navigator.wakeLock?.request('screen'); } catch (e) { wakeLock = null; }
 }
+// Der Bildschirm darf wieder abschalten.
 function releaseWakeLock() {
     try { wakeLock?.release(); } catch (e) { /* egal */ }
     wakeLock = null;
@@ -324,9 +376,11 @@ function releaseWakeLock() {
 // So bleibt der Timer auch genau, wenn der Tab im Hintergrund gedrosselt wird.
 
 const bigDial = $('#bigDial');
+// «session» beschreibt das laufende Üben. null = es läuft nichts.
 let session = null;
 let loopId = null;
 
+// Start: Aus dem Programm wird eine neue «session», danach läuft «tick» alle 0.2 Sekunden.
 function startProgram() {
     // Farbe nach Position in der Liste, so wie bei den kleinen Uhren
     const items = plan.map((p, i) => ({ ...p, color: colorAt(i) })).filter((p) => p.sec > 0);
@@ -360,6 +414,7 @@ function startProgram() {
     loopId = setInterval(tick, 200);
 }
 
+// Übung Nummer i beginnt zum Zeitpunkt startMs (in Millisekunden). Gezählt wird ab 0.
 function beginItem(i, startMs) {
     session.index = i;
     session.accum = 0;
@@ -374,17 +429,21 @@ function beginItem(i, startMs) {
     renderRun();
 }
 
+// Skala der grossen Uhr zur aktuellen Übung.
 function rebuildScale() {
     session.scale = scaleFor(current().planned);
     buildDial(bigDial, session.scale);
 }
 
+// Die Übung, die gerade läuft.
 const current = () => session.items[session.index];
 
+// Wie viele Sekunden der aktuellen Übung schon vorbei sind (ohne Pausen).
 function elapsed() {
     return session.accum + (session.paused ? 0 : (Date.now() - session.segStart) / 1000);
 }
 
+// Fünfmal pro Sekunde: Ist die Übung fertig, kommt die nächste, sonst nur die Anzeige auffrischen.
 function tick() {
     if (!session || session.endedAt) return;
     // Falls der Tab lange im Hintergrund war, können mehrere Übungen fällig sein
@@ -406,6 +465,7 @@ function tick() {
     renderRun();
 }
 
+// Anzeige während des Übens: Nummer, Thema, Restzeit, Scheibe, Balken, Titel des Tabs.
 function renderRun() {
     const item = current();
     const remaining = item.planned - elapsed();
@@ -433,6 +493,7 @@ function renderRun() {
     });
 }
 
+// Ein Balken pro Übung, so breit wie ihre Dauer.
 function buildProgress() {
     const bar = $('#runProgress');
     bar.textContent = '';
@@ -446,6 +507,7 @@ function buildProgress() {
     }
 }
 
+// Pause merkt sich die gelaufene Zeit, «Weiter» setzt den Startpunkt neu.
 function togglePause() {
     if (!session || session.endedAt) return;
     if (session.paused) {
@@ -458,6 +520,7 @@ function togglePause() {
     renderRun();
 }
 
+// Die laufende Übung um eine Minute verlängern.
 function addMinute() {
     if (!session || session.endedAt) return;
     current().planned += 60;
@@ -467,6 +530,7 @@ function addMinute() {
     renderRun();
 }
 
+// Zur nächsten Übung springen.
 function skipItem() {
     if (!session || session.endedAt) return;
     const item = current();
@@ -480,6 +544,7 @@ function skipItem() {
     }
 }
 
+// Abbrechen, nach Rückfrage.
 function stopProgram() {
     if (!session || session.endedAt) return;
     if (!confirm('Übeprogramm jetzt beenden?')) return;
@@ -490,6 +555,7 @@ function stopProgram() {
     finishProgram();
 }
 
+// Ende: Journal zeigen und in die Übemappe schreiben.
 function finishProgram() {
     clearInterval(loopId);
     session.endedAt = new Date();
@@ -515,12 +581,14 @@ function eintragAktualisieren() {
     Mappe.merken(mappe);
 }
 
+// Die Knöpfe mit den Funktionen verbinden.
 $('#startBtn').addEventListener('click', startProgram);
 $('#pauseBtn').addEventListener('click', togglePause);
 $('#plusBtn').addEventListener('click', addMinute);
 $('#skipBtn').addEventListener('click', skipItem);
 $('#stopBtn').addEventListener('click', stopProgram);
 
+// Leertaste = Pause, ausser man tippt gerade in ein Feld.
 document.addEventListener('keydown', (e) => {
     if (e.code !== 'Space' || $('#run').hidden) return;
     if (e.target.closest('input, textarea, button')) return;
@@ -528,6 +596,7 @@ document.addEventListener('keydown', (e) => {
     togglePause();
 });
 
+// Zurück auf der Seite: Bildschirm wieder wach halten und die Zeit sofort nachrechnen.
 document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && session && !session.endedAt) {
         requestWakeLock();
@@ -535,16 +604,21 @@ document.addEventListener('visibilitychange', () => {
     }
 });
 
+// Warnung, wenn man die Seite mitten im Üben schliessen will.
 window.addEventListener('beforeunload', (e) => {
     if (session && !session.endedAt) e.preventDefault();
 });
 
 // ---------- Journal ----------
 
+// Tatsächlich geübte Zeit aller Übungen.
 function totalPracticed() {
     return session.items.reduce((sum, it) => sum + it.actual, 0);
 }
 
+// Zusammenfassung und pro Übung ein Notizfeld.
+// Text in `…${x}…` wird mit den Werten gefüllt. «createElement» baut neue Elemente.
+// «textContent» setzt reinen Text: Eingaben werden nie als Code ausgeführt.
 function renderJournal() {
     const done = session.items.filter((it) => it.status === 'erledigt').length;
     const planned = session.items.reduce((sum, it) => sum + it.planned, 0);
@@ -585,6 +659,7 @@ function renderJournal() {
     $('#generalNotes').value = '';
 }
 
+// Dasselbe Journal als reiner Text zum Herunterladen.
 function journalText() {
     const s = session;
     const planned = s.items.reduce((sum, it) => sum + it.planned, 0);
@@ -615,6 +690,7 @@ function journalText() {
     return lines.join('\n');
 }
 
+// Aus dem Text eine Datei bauen und den Download anstossen, ganz ohne Server.
 $('#downloadBtn').addEventListener('click', () => {
     const d = session.startedAt;
     const pad = (n) => String(n).padStart(2, '0');
@@ -630,6 +706,7 @@ $('#downloadBtn').addEventListener('click', () => {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 });
 
+// Zurück zum Programm.
 $('#backBtn').addEventListener('click', () => {
     session = null;
     renderPlan();
@@ -642,6 +719,7 @@ $('#generalNotes').addEventListener('input', eintragAktualisieren);
 
 const fmtTag = (d) => new Date(d).toLocaleDateString('de-CH', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
+// Name, Anzahl Einträge und letzter Übetag.
 function mappeAnzeigen() {
     const journal = timerTeil().journal;
     $('#mappeName').value = mappe.name || '';
@@ -706,6 +784,7 @@ function journalListe() {
 
 // Teilen (iPad/Handy) bzw. herunterladen (Computer)
 const teilenMoeglich = Mappe.kannTeilen();
+// Mappe teilen oder speichern. Der Knopf zeigt kurz «Gespeichert».
 function mappeWeitergeben(knopf) {
     if (session && session.mappeIndex !== undefined) eintragAktualisieren();
     const gespeichert = () => {
@@ -727,11 +806,13 @@ for (const id of ['#mappeTeilenBtn', '#doneMappeBtn']) {
     $(id).addEventListener('click', (e) => mappeWeitergeben(e.currentTarget));
 }
 
+// Name in der Mappe nachführen.
 $('#mappeName').addEventListener('input', (e) => {
     mappe.name = e.target.value.trim();
     Mappe.merken(mappe);
 });
 
+// Frühere Sessions ein- und ausblenden.
 $('#mappeJournalBtn').addEventListener('click', (e) => {
     const box = $('#mappeJournal');
     box.hidden = !box.hidden;
@@ -765,6 +846,7 @@ $('#mappeDatei').addEventListener('change', (e) => {
     });
 });
 
+// Leere Mappe beginnen, nach Rückfrage.
 $('#mappeNeuBtn').addEventListener('click', () => {
     const bisher = timerTeil().journal.length;
     if (bisher && !confirm('Neue, leere Mappe beginnen? Das Journal der aktuellen Mappe wird aus diesem Browser entfernt – speichere oder teile sie vorher, wenn du sie behalten willst.')) return;
@@ -775,6 +857,7 @@ $('#mappeNeuBtn').addEventListener('click', () => {
 });
 
 // ---------- Start ----------
+// Beim Laden der Seite einmal alles anzeigen. Ab hier wartet das Programm auf Klicks.
 
 applyColorMode();
 renderPlan();

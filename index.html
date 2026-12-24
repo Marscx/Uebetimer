@@ -8,6 +8,7 @@
         <meta name="author" content="marcscheidegger.ch">
         <link rel="icon" href="favicon.svg" type="image/svg+xml">
         <meta name="theme-color" content="#0b1220">
+        <!-- marke.css: gemeinsamer Auftritt, uebe.css: Aussehen des Timers. «?v=…» zwingt den Browser, neue Versionen zu laden. -->
         <link rel="stylesheet" href="marke.css?v=7">
         <link rel="stylesheet" href="uebe.css?v=9">
         <script>
@@ -134,6 +135,7 @@
             </ul>
         </footer>
 
+        <!-- Vorlage für eine Zeile im Übeprogramm. uebe.js kopiert sie für jede Übung. -->
         <template id="planItemTpl">
             <li class="plan-item">
                 <div class="dial mini"><div class="ticks"></div><div class="disc"></div><div class="knob"></div></div>
@@ -150,6 +152,7 @@
             </li>
         </template>
 
+        <!-- Die Reihenfolge zählt: uebe.js braucht mappe.js. -->
         <script src="mappe.js?v=2"></script>
         <script src="uebe.js?v=7"></script>
     </body>
