@@ -93,7 +93,31 @@ unbekannte – bleiben beim Speichern unverändert. So kann eine Mappe von Tool 
 ## Teil `gespraech` (Version 1)
 
 Schülergespräch, ausgefüllt auf marcscheidegger.ch/mappe.html. Keine Noten: Sterne zeigen
-Stand und Schwerpunkte, die Lücke zwischen «wichtig» und «kann ich» zeigt mögliche Ziele.
+Stand und Schwerpunkte, die Lücke zwischen «wichtig» und «kann ich» zeigt, wo es sich lohnt.
+
+**Neue Gespräche** (seit Dezember 2026) haben `"art": "lernziele"` und arbeiten mit der Lernlandkarte:
+
+```json
+{
+  "art": "lernziele",
+  "datum": "2027-06-20", "schuljahr": "2026/27", "spieljahr": 3, "band": 1, "konzerte": 2,
+  "bereiche": { "6": { "sus": 2, "wichtig": 5, "lp": 3 } },
+  "notizen": { "6": "Bleibt mit Playalong gut im Tempo" },
+  "ueben": { "ist": 2, "ziel": 4, "motivation": 4 },
+  "interessen": [ "improv-erste" ],
+  "handlungen": [ { "ziel": "Shuffle", "kennung": "shuffle", "neuDran": true, "massnahme": "Täglich 5 min", "bis": "Weihnachten" } ],
+  "allgemein": "Notizen zum Gespräch",
+  "kennzahlen": { "sessions": 120 }
+}
+```
+
+- `bereiche`, `notizen`: Schlüssel 1 bis 9 = Bereiche in `lernziele.js`. Sterne wie unten bei `bewertung`.
+- `interessen`, `kennung`: Kennungen aus `lernziele.js`. Eine Handlung ohne `kennung` ist frei formuliert.
+- `neuDran`: Erst diese Abmachung hat das Ziel auf «dran» gesetzt (beim Entfernen wird es wieder «neu»).
+- Der Lernstand steht nicht hier, sondern nur im Teil `lernziele`. Das Gespräch ändert dort `dran` und `sitzt`.
+  Ältere Gespräche zeigen den Stand ihres Datums, nachgerechnet aus `verlauf`.
+
+**Ältere Gespräche** (ohne `art`) behalten ihre Ansicht:
 
 ```json
 {
