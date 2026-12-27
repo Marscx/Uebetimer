@@ -9,7 +9,8 @@ oder auf einem anderen Gerät am selben Ort weitermachen kann.
 - Geteilt wird die Datei wie ein Foto: per WhatsApp, Mail, AirDrop oder in «Dateien».
 - Der Code dafür steht in `mappe.js` und ist in allen Tools gleich (wie `marke.css`),
   ebenso diese Beschreibung. Bei Änderungen in allen Tools ersetzen.
-- Tools mit Übemappe: Übe-Timer (`uebetimer`), Würfel (`wuerfel`); Schülergespräch (`gespraech`)
+- Tools mit Übemappe: Übe-Timer (`uebetimer`), Würfel (`wuerfel`), Lernlandkarte (`lernziele`,
+  caged.marcscheidegger.ch/landkarte.html); Schülergespräch (`gespraech`)
   auf der Übersichtsseite marcscheidegger.ch/mappe.html (Code: `js/gespraech.js` der Website).
 
 ## Aufbau (Version 1)
@@ -125,6 +126,23 @@ Stand und Schwerpunkte, die Lücke zwischen «wichtig» und «kann ich» zeigt m
 - `kennzahlen`: Zusammenfassung des Schuljahres aus Übe-Timer und Würfel beim Gespräch
   (`uebezeit` in Sekunden), damit sie auch später im Gespräch stehen.
 - Schuljahr = 1. August bis 31. Juli.
+
+## Teil `lernziele` (Version 1)
+
+Lernstand auf der Lernlandkarte. Die Ziele mit ihren Kennungen stehen in `lernziele.js` (Projekt CAGEDSystem).
+
+```json
+{
+  "version": 1,
+  "ziele": { "offene-dur": { "stand": "sitzt", "seit": "2026-12-27T14:05:00.000Z" } },
+  "verlauf": [ { "zeit": "2026-12-27T14:05:00.000Z", "ziel": "offene-dur", "stand": "sitzt" } ]
+}
+```
+
+- `ziele`: `stand` ist `dran` oder `sitzt`. Ziele, die nicht dastehen, sind «neu».
+- `verlauf`: jede Änderung, älteste zuerst, höchstens eine pro Ziel und Tag. So lässt sich der Stand
+  an einem früheren Datum nachrechnen (Standortbestimmung).
+- Kennungen werden nie umbenannt. Unbekannte bleiben beim Speichern erhalten.
 
 **Grösse:** Ein ganzes Schuljahr mit rund 250 Übesessions, 1000 Würfel-Antworten und
 Gesprächen ergibt etwa 0.4 MB – kein Problem für WhatsApp oder Mail.
