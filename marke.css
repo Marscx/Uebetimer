@@ -62,14 +62,15 @@
 }
 .ms-nav a:hover { color: var(--ms-ink); background: var(--ms-navy-2); }
 /* Das Tool, in dem man gerade ist: Koralle wie der aktive Menüpunkt der Hauptseite */
-.ms-nav a[aria-current="page"] { color: var(--ms-akzent-ink); background: var(--ms-akzent); }
+.ms-nav a[aria-current] { color: var(--ms-akzent-ink); background: var(--ms-akzent); }
 
 /* Handy: Navigation in eigener Zeile unter dem Logo, seitlich wischbar statt umbrechen */
-@media (max-width: 640px) {
+@media (max-width: 900px) {
     .ms-bar-inner { padding-block: 10px; }
-    .ms-bar nav { width: 100%; min-width: 0; }   /* Navigation auf Bildschirmbreite begrenzen */
-    .ms-nav { overflow-x: auto; scrollbar-width: none; }
-    .ms-nav::-webkit-scrollbar { display: none; }
+    .ms-bar nav { width: 100%; min-width: 0; margin-left: -10px; }   /* Text bündig mit dem Logo */
+}
+@media (max-width: 640px) {
+    .ms-nav { flex-wrap: wrap; gap: 0 2px; }   /* alle Punkte sichtbar, notfalls auf zwei Zeilen */
     .ms-nav a { padding: 6px 10px; font-size: .88rem; }
 }
 
