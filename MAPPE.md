@@ -10,8 +10,8 @@ oder auf einem anderen Gerät am selben Ort weitermachen kann.
 - Der Code dafür steht in `mappe.js` und ist in allen Tools gleich (wie `marke.css`),
   ebenso diese Beschreibung. Bei Änderungen in allen Tools ersetzen.
 - Tools mit Übemappe: Übe-Timer (`uebetimer`), Würfel (`wuerfel`), Lernlandkarte (`lernziele`,
-  caged.marcscheidegger.ch/landkarte.html); Schülergespräch (`gespraech`)
-  auf der Übersichtsseite marcscheidegger.ch/mappe.html (Code: `js/gespraech.js` der Website).
+  caged.marcscheidegger.ch/landkarte.html); Lektionen (`unterricht`)
+  und Schülergespräch (`gespraech`) auf der Übersichtsseite marcscheidegger.ch/mappe.html (Code: `js/lektion.js`, `js/gespraech.js` der Website).
 
 ## Aufbau (Version 1)
 
@@ -167,6 +167,33 @@ Lernstand auf der Lernlandkarte. Die Ziele mit ihren Kennungen stehen in `lernzi
 - `verlauf`: jede Änderung, älteste zuerst, höchstens eine pro Ziel und Tag. So lässt sich der Stand
   an einem früheren Datum nachrechnen (Standortbestimmung).
 - Kennungen werden nie umbenannt. Unbekannte bleiben beim Speichern erhalten.
+
+## Teil `unterricht` (Version 1)
+
+Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
+
+```json
+{
+  "version": 1,
+  "lektionen": [
+    {
+      "id": "mjz3k1ab4c9d", "geaendert": "2027-01-11T15:10:00.000Z",
+      "datum": "2027-01-11", "ausgefallen": false, "geuebt": "ja",
+      "ziele": [ "im-tempo-bleiben" ], "neuDran": [], "stuecke": [ "Beispielstück" ],
+      "auftrag": [ { "thema": "Im Tempo bleiben", "ziel": "im-tempo-bleiben", "minuten": 5, "erledigt": "teils" } ],
+      "notiz": ""
+    }
+  ]
+}
+```
+
+- `geuebt`: seit der letzten Lektion, `ja`, `etwas`, `nein`, `unbekannt` oder leer (nicht gefragt).
+- `ziele`: was in der Lektion gemacht wurde, Kennungen aus `lernziele.js`. `neuDran`: davon jene, die erst
+  diese Lektion auf «dran» gesetzt hat.
+- `auftrag`: bis zum nächsten Mal. `erledigt` (`ja`, `teils`, `nein`) kommt in der nächsten Lektion dazu.
+  Der Auftrag der neusten Lektion wird als `plan` in den Teil `uebetimer` geschrieben (Ausnahme zur Regel oben).
+- `id` und `geaendert` sind da, damit sich zwei Fassungen einer Mappe später zusammenführen lassen.
+- Keine internen Bemerkungen: Die Mappe kann weitergegeben werden.
 
 **Grösse:** Ein ganzes Schuljahr mit rund 250 Übesessions, 1000 Würfel-Antworten und
 Gesprächen ergibt etwa 0.4 MB – kein Problem für WhatsApp oder Mail.
