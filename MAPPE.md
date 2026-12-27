@@ -180,8 +180,16 @@ Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
       "id": "mjz3k1ab4c9d", "geaendert": "2027-01-11T15:10:00.000Z",
       "datum": "2027-01-11", "ausgefallen": false, "geuebt": "ja",
       "ziele": [ "im-tempo-bleiben" ], "neuDran": [], "stuecke": [ "Beispielstück" ],
+      "blaetter": [ "mjz3k9qv1x7r" ],
       "auftrag": [ { "thema": "Im Tempo bleiben", "ziel": "im-tempo-bleiben", "minuten": 5, "erledigt": "teils" } ],
       "notiz": ""
+    }
+  ],
+  "blaetter": [
+    {
+      "id": "mjz3k9qv1x7r", "geaendert": "2027-01-11T15:05:00.000Z",
+      "titel": "Offene Dur-Akkorde", "ziel": "offene-dur",
+      "inhalt": "{\"art\":\"baukasten-blatt\",\"fassung\":1,\"blatt\":\"bau=1&…\",\"bilder\":[…]}"
     }
   ]
 }
@@ -192,11 +200,17 @@ Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
   diese Lektion auf «dran» gesetzt hat.
 - `auftrag`: bis zum nächsten Mal. `erledigt` (`ja`, `teils`, `nein`) kommt in der nächsten Lektion dazu.
   Der Auftrag der neusten Lektion wird als `plan` in den Teil `uebetimer` geschrieben (Ausnahme zur Regel oben).
+- `blaetter` in der Lektion: Kennungen der Arbeitsblätter. Die Blätter selbst stehen einmal in `blaetter` des Teils,
+  auch wenn mehrere Lektionen daran weiterarbeiten. `ziel` nur, wenn das Blatt zu einem Lernziel begonnen wurde.
+- `inhalt`: die Blattdatei des Arbeitsblatt-Baukastens **als Text**, mit Handschrift und Ausschnitten. Als JSON in der
+  Mappe würden die vielen Zahlen der Handschrift je eine Zeile belegen. Wer ihn liest, prüft ihn wie jede fremde Datei.
 - `id` und `geaendert` sind da, damit sich zwei Fassungen einer Mappe später zusammenführen lassen.
 - Keine internen Bemerkungen: Die Mappe kann weitergegeben werden.
 
 **Grösse:** Ein ganzes Schuljahr mit rund 250 Übesessions, 1000 Würfel-Antworten und
 Gesprächen ergibt etwa 0.4 MB – kein Problem für WhatsApp oder Mail.
+Arbeitsblätter kommen dazu: Blatt mit etwas Handschrift einige Dutzend KB, Ausschnitte aus PDFs deutlich mehr.
+Übe-Timer, Würfel und Landkarte halten die ganze Mappe im localStorage (rund 5 MB); mappe.html warnt ab 1.5 MB Blättern.
 
 ## Weitere Tools
 
