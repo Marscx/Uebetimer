@@ -154,6 +154,15 @@ body {
     .plan-item .dial.mini { grid-row: 1 / 4; align-self: start; }
 }
 
+/* ---------- Links zu einer Übung (aus der Übemappe) ---------- */
+.plan-item .links, .plan-item .links-mehr { grid-column: 2 / -1; }
+.links { list-style: none; margin: 0; padding: 0; }
+.links a { display: inline-block; padding: 6px 0; color: var(--ink); overflow-wrap: anywhere; }
+.links-mehr summary { cursor: pointer; padding: 6px 0; color: var(--muted); }
+.links-mehr .links { grid-column: auto; }
+.run-links { text-align: center; margin: -12px 0 16px; }
+.run-links:empty { display: none; }
+
 /* ---------- Farbwahl ---------- */
 .colors { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0 0 8px; }
 .colors .label { color: var(--muted); font-size: .9rem; margin-right: 2px; }

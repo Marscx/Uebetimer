@@ -69,6 +69,8 @@ unbekannte – bleiben beim Speichern unverändert. So kann eine Mappe von Tool 
 
 - `plan`: das Übeprogramm (Thema und Dauer in Sekunden). Beim Öffnen einer Mappe wird es
   übernommen – so kann die Lehrperson einen Plan vorbereiten und als Mappe schicken.
+- `links` (freiwillig, pro Eintrag im Plan): `[ { "titel": "…", "link": "https://…" } ]`, zum Beispiel ein Video zur Übung.
+  Sie stammen aus der Bibliothek. Der Übe-Timer zeigt sie bei der Übung; wer den Plan ändert, lässt sie stehen.
 - `journal`: alle Übesessions, älteste zuerst. `status` ist `erledigt`, `übersprungen`,
   `abgebrochen` oder `nicht geübt`; Zeiten in Sekunden.
 
@@ -180,7 +182,7 @@ Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
       "id": "mjz3k1ab4c9d", "geaendert": "2027-01-11T15:10:00.000Z",
       "datum": "2027-01-11", "ausgefallen": false, "geuebt": "ja",
       "ziele": [ "im-tempo-bleiben" ], "neuDran": [], "stuecke": [ "Beispielstück" ],
-      "blaetter": [ "mjz3k9qv1x7r" ],
+      "blaetter": [ "mjz3k9qv1x7r" ], "material": [ "0f8b1c1e-4a57-4f0e-9d2b-6c3a5e7f9a10" ],
       "auftrag": [ { "thema": "Im Tempo bleiben", "ziel": "im-tempo-bleiben", "minuten": 5, "erledigt": "teils" } ],
       "notiz": ""
     }
@@ -190,6 +192,13 @@ Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
       "id": "mjz3k9qv1x7r", "geaendert": "2027-01-11T15:05:00.000Z",
       "titel": "Offene Dur-Akkorde", "ziel": "offene-dur",
       "inhalt": "{\"art\":\"baukasten-blatt\",\"fassung\":1,\"blatt\":\"bau=1&…\",\"bilder\":[…]}"
+    }
+  ],
+  "material": [
+    {
+      "id": "0f8b1c1e-4a57-4f0e-9d2b-6c3a5e7f9a10", "geaendert": "2027-01-11T15:06:00.000Z",
+      "titel": "Shuffle begleiten", "interpret": "",
+      "links": [ { "titel": "Shuffle Arbeitsblatt", "link": "https://example.ch/shuffle" } ]
     }
   ]
 }
@@ -204,6 +213,9 @@ Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
   auch wenn mehrere Lektionen daran weiterarbeiten. `ziel` nur, wenn das Blatt zu einem Lernziel begonnen wurde.
 - `inhalt`: die Blattdatei des Arbeitsblatt-Baukastens **als Text**, mit Handschrift und Ausschnitten. Als JSON in der
   Mappe würden die vielen Zahlen der Handschrift je eine Zeile belegen. Wer ihn liest, prüft ihn wie jede fremde Datei.
+- `material`: Einträge aus Marcs Bibliothek (bibliothek.marcscheidegger.ch) mit ihren Links. `id` ist die bleibende Kennung
+  des Eintrags dort: Kommt er nochmals, ersetzt er den alten. Lektionen (`material`) und Punkte im Auftrag (`material`)
+  verweisen darauf. Wer die Links braucht, muss nichts nachladen und braucht kein Login.
 - `id` und `geaendert` sind da, damit sich zwei Fassungen einer Mappe später zusammenführen lassen.
 - Keine internen Bemerkungen: Die Mappe kann weitergegeben werden.
 

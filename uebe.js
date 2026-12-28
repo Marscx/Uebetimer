@@ -92,7 +92,8 @@ function setSweep(el, remainingSec, scale) {
 
 // ---------- Programm (Setup) ----------
 
-// Das Übeprogramm: eine Liste von { id, topic (Thema), sec (Dauer in Sekunden) }.
+// Das Übeprogramm: eine Liste von { id, topic (Thema), sec (Dauer in Sekunden), links? }.
+// links: [ { titel, link } ] gibt die Lehrperson in der Übemappe mit, z. B. ein Video oder ein Arbeitsblatt.
 let plan = loadPlan();
 
 // Das letzte Programm aus dem Browser holen, sonst drei Beispiele.
@@ -131,7 +132,7 @@ function timerTeil() {
 
 // Programm in die Mappe schreiben (dort mit deutschen Namen, siehe MAPPE.md).
 function planInMappe() {
-    timerTeil().plan = plan.map((p) => ({ thema: p.topic, sekunden: p.sec }));
+    timerTeil().plan = plan.map((p) => ({ thema: p.topic, sekunden: p.sec, ...(p.links && p.links.length ? { links: p.links } : {}) }));
     Mappe.merken(mappe);
 }
 
@@ -225,6 +226,33 @@ for (const b of document.querySelectorAll('.swatch')) {
     });
 }
 
+// Nur echte Internetadressen übernehmen: Die Mappe kann von irgendwoher kommen.
+const linksVon = (l) => (Array.isArray(l) ? l : [])
+    .filter((x) => x && /^https?:\/\//i.test(x.link)).map((x) => ({ titel: String(x.titel || x.link), link: x.link }));
+
+// Die Links einer Übung zum Antippen. Mehr als vier stehen zugeklappt.
+function linkListe(l) {
+    const ul = document.createElement('ul');
+    ul.className = 'links';
+    for (const x of l) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.textContent = x.titel;
+        a.href = x.link;
+        a.target = '_blank';
+        a.rel = 'noopener';
+        li.append(a);
+        ul.append(li);
+    }
+    if (l.length <= 4) return ul;
+    const d = document.createElement('details');
+    d.className = 'links-mehr';
+    const s = document.createElement('summary');
+    s.textContent = `${l.length} Links`;
+    d.append(s, ul);
+    return d;
+}
+
 // Baut die Liste der Übungen neu auf: pro Übung eine Kopie der Vorlage «planItemTpl»
 // aus index.html, mit den Werten gefüllt und mit Reaktionen verbunden.
 // focusId: Bei dieser Übung steht danach der Cursor.
@@ -280,6 +308,9 @@ function renderPlan(focusId) {
             savePlan();
             renderPlan();
         });
+
+        const links = linksVon(item.links);
+        if (links.length) li.append(linkListe(links));
 
         list.append(li);
         if (item.id === focusId) topic.focus();
@@ -399,6 +430,7 @@ function startProgram() {
             topic: p.topic.trim() || 'Ohne Thema',
             planned: p.sec,
             color: p.color,
+            links: linksVon(p.links),
             actual: 0,
             start: null,
             end: null,
@@ -421,6 +453,7 @@ function beginItem(i, startMs) {
     session.segStart = startMs;
     session.paused = false;
     const item = session.items[i];
+    $('#runLinks').replaceChildren(...(item.links.length ? [linkListe(item.links)] : []));
     item.start = new Date(startMs);
     item.status = 'läuft';
     bigDial.style.setProperty('--disc', item.color);
@@ -832,7 +865,7 @@ $('#mappeDatei').addEventListener('change', (e) => {
         mappe = m;
         const t = timerTeil();
         if (t.plan.length) {
-            plan = t.plan.map((p) => ({ id: uid(), topic: String(p.thema || ''), sec: Math.max(0, Math.round(Number(p.sekunden) || 0)) }));
+            plan = t.plan.map((p) => ({ id: uid(), topic: String(p.thema || ''), sec: Math.max(0, Math.round(Number(p.sekunden) || 0)), links: linksVon(p.links) }));
             try { localStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (err) { /* egal */ }
             renderPlan();
         } else {
