@@ -198,9 +198,11 @@ Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
     {
       "id": "0f8b1c1e-4a57-4f0e-9d2b-6c3a5e7f9a10", "geaendert": "2027-01-11T15:06:00.000Z",
       "titel": "Shuffle begleiten", "interpret": "",
-      "links": [ { "titel": "Shuffle Arbeitsblatt", "link": "https://example.ch/shuffle" } ]
+      "links": [ { "id": "7c1d2e3f-4a5b-4c6d-8e7f-0a1b2c3d4e5f", "titel": "Shuffle Arbeitsblatt", "link": "https://example.ch/shuffle" } ],
+      "ganz": true
     }
-  ]
+  ],
+  "repertoire": [ { "id": "0f8b1c1e-4a57-4f0e-9d2b-6c3a5e7f9a10", "seit": "2025-05-01" } ]
 }
 ```
 
@@ -216,6 +218,9 @@ Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
 - `material`: Einträge aus Marcs Bibliothek (bibliothek.marcscheidegger.ch) mit ihren Links. `id` ist die bleibende Kennung
   des Eintrags dort: Kommt er nochmals, ersetzt er den alten. Lektionen (`material`) und Punkte im Auftrag (`material`)
   verweisen darauf. Wer die Links braucht, muss nichts nachladen und braucht kein Login.
+  Die `id` bei den Links und `ganz` (Sammlung mit allen Teilen, auch späteren) sind freiwillig: Damit bringt Marcs SuS-Seite
+  Titel und Links beim Öffnen auf den Stand der Bibliothek.
+- `repertoire`: Stücke und Inhalte von früher, ohne Lektion. `id` wie bei `material`, `seit` ist freiwillig.
 - `id` und `geaendert` sind da, damit sich zwei Fassungen einer Mappe später zusammenführen lassen.
 - Keine internen Bemerkungen: Die Mappe kann weitergegeben werden.
 
