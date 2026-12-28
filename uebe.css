@@ -316,3 +316,7 @@ textarea:focus { outline: none; border-color: var(--accent); }
 .mappe-eintrag .journal { margin: 6px 0 8px; }
 .mappe-eintrag .journal li { padding: 6px 0; }
 .j-notiz { margin: 4px 0 0; color: var(--muted); font-size: .9rem; white-space: pre-wrap; }
+
+/* Hinweis: Aufgaben sind per Link gekommen */
+.auftrag { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; justify-content: space-between; margin: 0 0 16px; padding: 12px 14px; background: var(--field); border: 1px solid var(--line); border-radius: 10px; }
+.auftrag p { margin: 0; font-weight: 600; }

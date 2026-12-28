@@ -10,7 +10,7 @@
         <meta name="theme-color" content="#0b1220">
         <!-- marke.css: gemeinsamer Auftritt, uebe.css: Aussehen des Timers. «?v=…» zwingt den Browser, neue Versionen zu laden. -->
         <link rel="stylesheet" href="marke.css?v=8">
-        <link rel="stylesheet" href="uebe.css?v=10">
+        <link rel="stylesheet" href="uebe.css?v=11">
         <script>
             // ?embed: Ansicht für iFrames (ohne Kopfzeile, transparenter Hintergrund)
             if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
@@ -41,6 +41,11 @@
             </div>
             <section class="panel">
                 <h2>Dein Übeprogramm</h2>
+                <!-- Erscheint nur, wenn die Seite mit einem Link der Lehrperson geöffnet wurde (uebe.js, «Aufgaben aus einem Link») -->
+                <div id="auftragHinweis" class="auftrag" role="status" hidden>
+                    <p id="auftragText"></p>
+                    <button id="auftragZurueck" class="btn" type="button">Bisheriges Programm zurückholen</button>
+                </div>
                 <p class="hint">Füge Timer hinzu, gib jedem ein Thema und eine Dauer. Beim Start laufen sie nacheinander ab.</p>
                 <div class="colors">
                     <span class="label">Farbe</span>
@@ -156,6 +161,6 @@
 
         <!-- Die Reihenfolge zählt: uebe.js braucht mappe.js. -->
         <script src="mappe.js?v=2"></script>
-        <script src="uebe.js?v=8"></script>
+        <script src="uebe.js?v=9"></script>
     </body>
 </html>

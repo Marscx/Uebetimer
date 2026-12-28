@@ -889,6 +889,57 @@ $('#mappeNeuBtn').addEventListener('click', () => {
     $('#mappeMeldung').textContent = 'Neue Mappe begonnen.';
 });
 
+// ---------- Aufgaben aus einem Link ----------
+// Die Lehrperson teilt Übeaufgaben als Link: …/#auftrag=1.<Text>. Der Text ist die Liste
+// [ [Thema, Minuten, [ [Titel, Link], … ]], … ] als JSON, verpackt in Base64 («-» und «_» statt «+» und «/»).
+// Was hinter «#» steht, schickt der Browser nicht an den Server. Gebaut wird der Link in
+// sus-dashboard.js im Projekt Bibliothek. Das Journal bleibt, und das bisherige Programm lässt sich zurückholen.
+let planVorher = null;
+
+// Liest die Aufgaben aus der Adresse. null = dort steht kein gültiger Auftrag.
+function auftragLesen(adresse) {
+    const m = /^#auftrag=1\.([\w-]+)$/.exec(adresse);
+    if (!m) return null;
+    try {
+        const roh = atob(m[1].replace(/-/g, '+').replace(/_/g, '/'));
+        const liste = JSON.parse(new TextDecoder().decode(Uint8Array.from(roh, (z) => z.charCodeAt(0))));
+        const neu = liste.slice(0, 12).filter((a) => Array.isArray(a) && String(a[0] || '').trim()).map((a) => ({
+            id: uid(),
+            topic: String(a[0]).trim().slice(0, 80),
+            sec: Math.min(600, Math.max(1, Math.round(Number(a[1]) || 5))) * 60,
+            links: linksVon((Array.isArray(a[2]) ? a[2] : []).slice(0, 12).map((l) => ({ titel: l && l[0], link: l && l[1] }))),
+        }));
+        return neu.length ? neu : null;
+    } catch (e) { return null; }
+}
+
+function auftragUebernehmen() {
+    if (!location.hash.startsWith('#auftrag=')) return;
+    const neu = auftragLesen(location.hash);
+    // Adresse wieder kürzen: Sonst käme der Auftrag bei jedem Neuladen zurück und überschriebe eigene Änderungen
+    history.replaceState(null, '', location.pathname + location.search);
+    if (neu) {
+        if (!planVorher) planVorher = plan;   // denselben Link zweimal geöffnet: das eigene Programm bleibt greifbar
+        plan = neu;
+        savePlan();
+        renderPlan();
+    }
+    $('#auftragText').textContent = neu
+        ? `Neue Aufgaben übernommen: ${neu.length} ${neu.length === 1 ? 'Übung' : 'Übungen'}. Viel Spass beim Üben!`
+        : 'Dieser Link ist nicht vollständig. Öffne ihn noch einmal oder frag deine Lehrperson.';
+    $('#auftragZurueck').hidden = !neu;
+    $('#auftragHinweis').hidden = false;
+}
+
+$('#auftragZurueck').addEventListener('click', () => {
+    plan = planVorher;
+    savePlan();
+    renderPlan();
+    $('#auftragHinweis').hidden = true;
+});
+// Der Übe-Timer ist schon offen, und jemand öffnet einen Link
+window.addEventListener('hashchange', auftragUebernehmen);
+
 // ---------- Start ----------
 // Beim Laden der Seite einmal alles anzeigen. Ab hier wartet das Programm auf Klicks.
 
@@ -896,3 +947,4 @@ applyColorMode();
 renderPlan();
 planInMappe();
 mappeAnzeigen();
+auftragUebernehmen();
