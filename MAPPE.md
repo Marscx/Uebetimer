@@ -215,6 +215,7 @@ Lektionen, von der Lehrperson festgehalten auf marcscheidegger.ch/mappe.html.
   auch wenn mehrere Lektionen daran weiterarbeiten. `ziel` nur, wenn das Blatt zu einem Lernziel begonnen wurde.
 - `inhalt`: die Blattdatei des Arbeitsblatt-Baukastens **als Text**, mit Handschrift und Ausschnitten. Als JSON in der
   Mappe würden die vielen Zahlen der Handschrift je eine Zeile belegen. Wer ihn liest, prüft ihn wie jede fremde Datei.
+  `zentral: true` heisst: Das Blatt liegt verschlüsselt auf Marcs SuS-Seite. Hier steht nur der Titel, `inhalt` ist `"{}"`.
 - `material`: Einträge aus Marcs Bibliothek (bibliothek.marcscheidegger.ch) mit ihren Links. `id` ist die bleibende Kennung
   des Eintrags dort: Kommt er nochmals, ersetzt er den alten. Lektionen (`material`) und Punkte im Auftrag (`material`)
   verweisen darauf. Wer die Links braucht, muss nichts nachladen und braucht kein Login.
